@@ -1,25 +1,49 @@
 {
   "schema_version": "1.0.0",
   "synthetic": true,
-  "scenario": "cohort_cooccurrence",
+  "scenario": "six_scenario_graph_catalog",
   "records": [
     {
       "record_id": "SYN-G-001",
-      "pathway": "DRUG_ALPHA -> GENE_X -> OUTCOME_1",
+      "scenario": "patient_drug_diagnosis_pgx",
+      "pathway": "SYN_PERSON -> DRUG_ALPHA -> GENE_X -> DX_1",
       "cohort_count": 42,
-      "evidence_tier": "high"
+      "query_engine": "duckpgq"
     },
     {
       "record_id": "SYN-G-002",
-      "pathway": "DRUG_BETA -> GENE_Y -> OUTCOME_2",
+      "scenario": "cohort_cooccurrence",
+      "pathway": "GENE_X + DRUG_ALPHA + DX_1",
       "cohort_count": 19,
-      "evidence_tier": "moderate"
+      "query_engine": "duckpgq"
     },
     {
       "record_id": "SYN-G-003",
-      "pathway": "DRUG_GAMMA -> GENE_Z -> OUTCOME_1",
-      "cohort_count": 11,
-      "evidence_tier": "exploratory"
+      "scenario": "ontology_rollup",
+      "pathway": "CONCEPT_LEAF -> CONCEPT_PARENT -> CONCEPT_ROOT",
+      "cohort_count": 128,
+      "query_engine": "duckpgq"
+    },
+    {
+      "record_id": "SYN-G-004",
+      "scenario": "provider_network",
+      "pathway": "SYN_PERSON -> treated_by -> PROV_01",
+      "cohort_count": 37,
+      "query_engine": "sql_fallback"
+    },
+    {
+      "record_id": "SYN-G-005",
+      "scenario": "patient_timeline",
+      "pathway": "SYN_PAT_01 -> 2-hop neighborhood (2016-2019)",
+      "cohort_count": 1,
+      "query_engine": "duckpgq"
+    },
+    {
+      "record_id": "SYN-G-006",
+      "scenario": "cohort_builder",
+      "pathway": "target_label -> leakage-free train/test Parquet",
+      "cohort_count": 85,
+      "query_engine": "sql_fallback"
     }
   ]
 }

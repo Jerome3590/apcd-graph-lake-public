@@ -1,8 +1,7 @@
-"""Automated validation tests for the public repository repository."""
+"""Automated validation tests for the APCD Graph Lake public repository."""
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 import sys
 import pytest
@@ -25,15 +24,29 @@ def test_synthetic_fixture_is_valid_and_marked_synthetic() -> None:
     resp = load_synthetic_response()
     assert resp["status"] == "ok"
     assert resp["synthetic"] is True
-    assert resp["record_count"] >= 2
-    assert len(resp["sample_records"]) >= 2
+    assert resp["record_count"] == 6
+
+
+def test_all_six_graph_scenarios_covered() -> None:
+    resp = load_synthetic_response()
+    expected = {
+        "patient_drug_diagnosis_pgx",
+        "cohort_cooccurrence",
+        "ontology_rollup",
+        "provider_network",
+        "patient_timeline",
+        "cohort_builder",
+    }
+    assert set(resp["scenarios_covered"]) == expected
+    for rec in resp["sample_records"]:
+        assert rec["query_engine"] in {"duckpgq", "sql_fallback"}
 
 
 def test_openapi_contract_parses_cleanly() -> None:
     spec = yaml.safe_load((ROOT / "openapi.yaml").read_text(encoding="utf-8"))
     assert str(spec["openapi"]).startswith("3.")
     assert spec["info"]["title"]
-    assert spec["paths"]
+    assert "/v1/graph/query" in spec["paths"]
 
 
 def test_validate_required_fields_rejects_missing_keys() -> None:

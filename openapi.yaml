@@ -1,17 +1,18 @@
 openapi: 3.1.0
 info:
-  title: "APCD Graph Lake — Public API Contract"
+  title: "APCD Graph Lake API Contract"
   version: "1.0.0"
   description: >
-    Sanitized input/output contract only. Internal transformations and scoring
-    mechanisms remain encapsulated in the private core repository.
+    Sanitized input/output contract covering all 6 serverless DuckDB + DuckPGQ
+    property-graph scenarios over synthetic Parquet snapshots. Proprietary causal
+    ranking, S3/ECR infrastructure, and real claims remain in the private core repo.
 servers:
   - url: "https://sandbox.example.invalid"
     description: "Synthetic-only placeholder server (no production endpoints published)"
 paths:
   /v1/graph/query:
     post:
-      summary: "Execute a read-only multi-hop graph scenario query on synthetic nodes."
+      summary: "Execute a read-only multi-hop scenario query on synthetic graph snapshots."
       parameters:
         - name: X-API-Key
           in: header
@@ -25,10 +26,31 @@ paths:
           application/json:
             schema:
               type: object
-            example: {"scenario": "cohort_cooccurrence", "limit": 5}
+              required: [scenario, limit]
+              properties:
+                scenario:
+                  type: string
+                  enum:
+                    - patient_drug_diagnosis_pgx
+                    - cohort_cooccurrence
+                    - ontology_rollup
+                    - provider_network
+                    - patient_timeline
+                    - cohort_builder
+                event_years:
+                  type: array
+                  items:
+                    type: integer
+                  example: [2016, 2017, 2018, 2019]
+                limit:
+                  type: integer
+                  minimum: 1
+                  maximum: 100
+                  example: 10
+            example: {"scenario": "cohort_cooccurrence", "event_years": [2016, 2017, 2018, 2019], "limit": 5}
       responses:
         "200":
-          description: "Sanitized synthetic contract response"
+          description: "Sanitized synthetic graph scenario response"
           headers:
             X-RateLimit-Remaining:
               schema:
@@ -48,10 +70,23 @@ paths:
                     enum: [true]
                   scenario:
                     type: string
-                    example: "cohort_cooccurrence"
+                    example: "six_scenario_graph_catalog"
                   records:
                     type: array
                     items:
                       type: object
+                      required: [record_id, scenario, pathway, cohort_count, query_engine]
+                      properties:
+                        record_id:
+                          type: string
+                        scenario:
+                          type: string
+                        pathway:
+                          type: string
+                        cohort_count:
+                          type: integer
+                        query_engine:
+                          type: string
+                          enum: [duckpgq, sql_fallback]
         "429":
           description: "Rate limit exceeded"
