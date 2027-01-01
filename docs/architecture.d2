@@ -1,0 +1,102 @@
+direction: down
+
+classes: {
+  box: {
+    style: {
+      fill: "#ffffff"
+      stroke: "#94a3b8"
+      stroke-width: 1
+      border-radius: 8
+      font-color: "#0f172a"
+      font-size: 15
+    }
+  }
+}
+
+p1: "1. Claims & Projection" {
+  style: {
+    fill: "#eef4ff"
+    stroke: "#3b5b92"
+    stroke-width: 2
+    border-radius: 10
+    font-color: "#0f172a"
+    font-size: 16
+    bold: true
+  }
+  label.near: outside-top-left
+  a1: "Flat Claims Archives\n2016–2019 (excl. 2020)" {class: box}
+  a3: "OHDSI OMOP + CPIC\nOntology overlay" {class: box}
+  a2: "Zero-Copy Projector\nImmutable manifests" {class: box}
+  a1 -> a2
+  a3 -> a2
+}
+
+p2: "2. Parquet Property Graph" {
+  style: {
+    fill: "#fff6ea"
+    stroke: "#c27803"
+    stroke-width: 2
+    border-radius: 10
+    font-color: "#0f172a"
+    font-size: 16
+    bold: true
+  }
+  label.near: outside-top-left
+  b1: "Nodes (7 types)\nperson · dx · rx · gene" {class: box}
+  b2: "Edges (8 types)\nevent_year partitions" {class: box}
+}
+
+p3: "3. Serverless Query Layer" {
+  style: {
+    fill: "#eefaf4"
+    stroke: "#2e7d5b"
+    stroke-width: 2
+    border-radius: 10
+    font-color: "#0f172a"
+    font-size: 16
+    bold: true
+  }
+  label.near: outside-top-left
+  ui: "Web / API Client" {class: box}
+  gw: "API Gateway\nRate limit & CORS" {class: box}
+  fn: "Lambda (4,096 MB)\nDuckDB + DuckPGQ + SQL" {class: box}
+  ui -> gw -> fn
+}
+
+p4: "4. Private Discovery Core (Black Box)" {
+  style: {
+    fill: "#f3f4f6"
+    stroke: "#6b7280"
+    stroke-width: 2
+    stroke-dash: 5
+    border-radius: 10
+    font-color: "#0f172a"
+    font-size: 16
+    bold: true
+  }
+  label.near: outside-top-left
+  c1: "Causal Discovery Engine\nPrivate ranking & weights" {class: box}
+}
+
+p5: "5. Scenarios, Slides & QA" {
+  style: {
+    fill: "#f5efff"
+    stroke: "#6b3fa0"
+    stroke-width: 2
+    border-radius: 10
+    font-color: "#0f172a"
+    font-size: 16
+    bold: true
+  }
+  label.near: outside-top-left
+  d1: "6 Graph Scenarios\nPGx · cohort · provider" {class: box}
+  d2: "GraphRVA Slides + Guide\n+ pytest hygiene gate" {class: box}
+  d1 -> d2
+}
+
+p1.a2 -> p2.b1
+p1.a2 -> p2.b2
+p2.b1 -> p3.fn
+p2.b2 -> p3.fn
+p3.fn -> p4.c1
+p4.c1 -> p5.d1

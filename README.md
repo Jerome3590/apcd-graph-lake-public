@@ -20,41 +20,9 @@ This architecture executes a **zero-copy cutover** into compact partitioned **Pa
 
 ## 2. High-Level Architecture & Serverless Graph Workflow
 
-```mermaid
-%%{init: {'flowchart': {'htmlLabels': false, 'padding': 16, 'nodeSpacing': 32, 'rankSpacing': 42}}}%%
-flowchart TD
-  subgraph P1["1. Claims & Projection"]
-    A1["Flat Claims Archives\n2016–2019 (excl. 2020)"] --> A2["Zero-Copy Projector\nImmutable manifests"]
-    A3["OHDSI OMOP + CPIC\nOntology overlay"] --> A2
-  end
+![APCD Graph Lake Architecture & Workflow](docs/architecture.svg)
 
-  subgraph P2["2. Parquet Property Graph"]
-    A2 --> B1["Nodes (7 types)\nperson · dx · rx · gene"]
-    A2 --> B2["Edges (8 types)\nevent_year partitions"]
-  end
-
-  subgraph P3["3. Serverless Query Layer"]
-    UI["Web / API Client"] --> GW["API Gateway\nRate limit & CORS"]
-    GW --> FN["Lambda (4,096 MB)\nDuckDB + DuckPGQ + SQL"]
-    B1 --> FN
-    B2 --> FN
-  end
-
-  subgraph P4["4. Private Discovery Core"]
-    FN --> C1["Causal Discovery Engine\nPrivate ranking & weights"]
-  end
-
-  subgraph P5["5. Scenarios, Slides & QA"]
-    C1 --> D1["6 Graph Scenarios\nPGx · cohort · provider"]
-    D1 --> D2["GraphRVA Slides + Guide\n+ pytest hygiene gate"]
-  end
-
-  style P1 fill:#eef4ff,stroke:#3b5b92
-  style P2 fill:#fff6ea,stroke:#c27803
-  style P3 fill:#eefaf4,stroke:#2e7d5b
-  style P4 fill:#f3f4f6,stroke:#6b7280,stroke-dasharray: 5 5
-  style P5 fill:#f5efff,stroke:#6b3fa0
-```
+*Diagram source:* [`docs/architecture.d2`](docs/architecture.d2) (compiled with D2 `v0.9.0`).
 
 *Encapsulated private component:* **Causal Discovery Engine** (proprietary graph ranking, ontology weighting, scoring formulas, production IaC, AWS deployment scripts, and real claims snapshots).
 
