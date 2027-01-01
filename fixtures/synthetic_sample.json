@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0.0",
+  "synthetic": true,
+  "scenario": "cohort_cooccurrence",
+  "records": [
+    {
+      "record_id": "SYN-G-001",
+      "pathway": "DRUG_ALPHA -> GENE_X -> OUTCOME_1",
+      "cohort_count": 42,
+      "evidence_tier": "high"
+    },
+    {
+      "record_id": "SYN-G-002",
+      "pathway": "DRUG_BETA -> GENE_Y -> OUTCOME_2",
+      "cohort_count": 19,
+      "evidence_tier": "moderate"
+    },
+    {
+      "record_id": "SYN-G-003",
+      "pathway": "DRUG_GAMMA -> GENE_Z -> OUTCOME_1",
+      "cohort_count": 11,
+      "evidence_tier": "exploratory"
+    }
+  ]
+}
