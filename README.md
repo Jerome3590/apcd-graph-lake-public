@@ -21,31 +21,32 @@ This architecture executes a **zero-copy cutover** into compact partitioned **Pa
 ## 2. High-Level Architecture & Serverless Graph Workflow
 
 ```mermaid
+%%{init: {'flowchart': {'htmlLabels': false, 'padding': 16, 'nodeSpacing': 32, 'rankSpacing': 42}}}%%
 flowchart TD
-  subgraph P1["1 · Claims Lake & Zero-Copy Projection"]
-    A1["Flat Claims Archives<br/>(Bronze / Gold · 2016–2019)"] --> A2["Zero-Copy Graph Projector<br/>(Immutable Manifests)"]
-    A3["OHDSI OMOP + CPIC<br/>Ontology Overlay"] --> A2
+  subgraph P1["1. Claims & Projection"]
+    A1["Flat Claims Archives\n2016–2019 (excl. 2020)"] --> A2["Zero-Copy Projector\nImmutable manifests"]
+    A3["OHDSI OMOP + CPIC\nOntology overlay"] --> A2
   end
 
-  subgraph P2["2 · Partitioned Parquet Property Graph"]
-    A2 --> B1["Nodes (7 types)<br/>person · diagnosis · procedure · drug<br/>provider · concept · gene"]
-    A2 --> B2["Edges (8 types · event_year)<br/>has_diagnosis · dispensed_drug ·<br/>treated_by · maps_to_concept · cpic_drug_gene"]
+  subgraph P2["2. Parquet Property Graph"]
+    A2 --> B1["Nodes (7 types)\nperson · dx · rx · gene"]
+    A2 --> B2["Edges (8 types)\nevent_year partitions"]
   end
 
-  subgraph P3["3 · Serverless Query Runtime (Closed Boundary)"]
-    UI["Web Workbench / API Client"] --> GW["API Gateway<br/>(Rate Limiting & CORS)"]
-    GW --> FN["Container Lambda (4,096 MB)<br/>DuckDB + DuckPGQ + SQL Fallback"]
+  subgraph P3["3. Serverless Query Layer"]
+    UI["Web / API Client"] --> GW["API Gateway\nRate limit & CORS"]
+    GW --> FN["Lambda (4,096 MB)\nDuckDB + DuckPGQ + SQL"]
     B1 --> FN
     B2 --> FN
   end
 
-  subgraph P4["4 · Black-Box Causal Discovery (Private Core)"]
-    FN --> C1["Causal Discovery Engine<br/>(proprietary graph ranking,<br/>ontology weighting & scoring)"]
+  subgraph P4["4. Private Discovery Core"]
+    FN --> C1["Causal Discovery Engine\nPrivate ranking & weights"]
   end
 
-  subgraph P5["5 · 6 Graph Scenarios, Slides & Contract QA"]
-    C1 --> D1["patient_drug_diagnosis_pgx · cohort_cooccurrence<br/>ontology_rollup · provider_network<br/>patient_timeline · cohort_builder"]
-    D1 --> D2["GraphRVA Slides + In-Repo Tutorial<br/>+ OpenAPI & Hygiene Gate (pytest)"]
+  subgraph P5["5. Scenarios, Slides & QA"]
+    C1 --> D1["6 Graph Scenarios\nPGx · cohort · provider"]
+    D1 --> D2["GraphRVA Slides + Guide\n+ pytest hygiene gate"]
   end
 
   style P1 fill:#eef4ff,stroke:#3b5b92
